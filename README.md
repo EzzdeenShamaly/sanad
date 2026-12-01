@@ -28,5 +28,12 @@ Flutter Web · Supabase (PostgreSQL, Auth, Row Level Security) · GitHub Actions
 
 ## Documents
 
-- [Phase 1: Project Idea Proposal](docs/project-proposal.md) ([Word version](docs/Sanad_Phase1_Project_Idea_Proposal.docx))
+- [Project Proposal](docs/project-proposal.md) ([Phase 1 Word version](docs/Sanad_Phase1_Project_Idea_Proposal.docx))
 - [System architecture diagram](docs/architecture.png)
+- [Sprint 1 Plan](docs/sprint-1-plan.md)
+
+## Project management
+
+- [Project board (GitHub Projects)](https://github.com/users/EzzdeenShamaly/projects/1) ([screenshot](docs/project-board-screenshot.png))
+- [Product backlog: issues](https://github.com/EzzdeenShamaly/sanad/issues) ([screenshot](docs/issues-screenshot.png))
+- [Sprint milestones](https://github.com/EzzdeenShamaly/sanad/milestones)

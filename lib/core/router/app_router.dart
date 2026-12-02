@@ -1,0 +1,96 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/auth/cubit/auth_cubit.dart';
+import '../../features/auth/cubit/auth_state.dart';
+import '../../features/auth/domain/user_role.dart';
+import '../../features/auth/presentation/sign_in_page.dart';
+import '../../features/home/no_permission_page.dart';
+import '../../features/home/role_home_page.dart';
+
+class AppRoutes {
+  AppRoutes._();
+
+  static const loading = '/loading';
+  static const signIn = '/sign-in';
+  static const noPermission = '/no-permission';
+}
+
+/// Which role may open which top-level path.
+UserRole? roleOwningPath(String location) {
+  for (final role in UserRole.values) {
+    if (location == role.homePath || location.startsWith('${role.homePath}/')) {
+      return role;
+    }
+  }
+  return null;
+}
+
+/// The redirect rules of US-01:
+/// - nobody signed in → sign-in page (so the Back button never shows data after sign-out);
+/// - signed in on the sign-in page → the home page of the role;
+/// - signed in on another role's page → "no permission".
+String? authRedirect(AuthState auth, String location) {
+  if (auth.status == AuthStatus.unknown) {
+    return location == AppRoutes.loading ? null : AppRoutes.loading;
+  }
+
+  final user = auth.user;
+  if (!auth.isSignedIn || user == null) {
+    return location == AppRoutes.signIn ? null : AppRoutes.signIn;
+  }
+
+  if (location == AppRoutes.signIn ||
+      location == AppRoutes.loading ||
+      location == '/') {
+    return user.role.homePath;
+  }
+
+  final owner = roleOwningPath(location);
+  if (owner != null && owner != user.role) return AppRoutes.noPermission;
+  return null;
+}
+
+GoRouter createRouter(AuthCubit authCubit) {
+  return GoRouter(
+    initialLocation: AppRoutes.loading,
+    refreshListenable: _StreamListenable(authCubit.stream),
+    redirect: (context, state) =>
+        authRedirect(authCubit.state, state.matchedLocation),
+    routes: [
+      GoRoute(path: '/', redirect: (_, _) => AppRoutes.signIn),
+      GoRoute(
+        path: AppRoutes.loading,
+        builder: (_, _) =>
+            const Scaffold(body: Center(child: CircularProgressIndicator())),
+      ),
+      GoRoute(path: AppRoutes.signIn, builder: (_, _) => const SignInPage()),
+      GoRoute(
+        path: AppRoutes.noPermission,
+        builder: (_, _) => const NoPermissionPage(),
+      ),
+      for (final role in UserRole.values)
+        GoRoute(
+          path: role.homePath,
+          builder: (_, _) => RoleHomePage(role: role),
+        ),
+    ],
+  );
+}
+
+/// Lets go_router re-run [authRedirect] whenever the auth state changes.
+class _StreamListenable extends ChangeNotifier {
+  _StreamListenable(Stream<dynamic> stream) {
+    _subscription = stream.listen((_) => notifyListeners());
+  }
+
+  late final StreamSubscription<dynamic> _subscription;
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
+  }
+}

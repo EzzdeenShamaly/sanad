@@ -26,6 +26,51 @@ family gets its fair share and nobody is served twice.
 
 Flutter Web · Supabase (PostgreSQL, Auth, Row Level Security) · GitHub Actions · GitHub Pages
 
+## Getting started
+
+### 1. Requirements
+
+- Flutter 3.44 (stable) with Chrome
+- A Supabase project (free plan), or the [Supabase CLI](https://supabase.com/docs/guides/cli) with Docker for a local stack
+
+### 2. Database
+
+**Hosted project:** open the SQL editor and run the files in `supabase/migrations/` in order, then deploy the account function:
+
+```bash
+supabase link --project-ref <your-project-ref>
+supabase db push
+supabase functions deploy create-user
+```
+
+**Local stack:** `supabase start` applies the migrations and loads `supabase/seed.sql` (fake accounts only).
+Run the database tests with `supabase test db`.
+
+| Fake account | Role | Password |
+| --- | --- | --- |
+| admin@sanad.test | Camp administrator | Sanad@2026 |
+| distributor@sanad.test | Aid distributor | Sanad@2026 |
+| family@sanad.test | Family head | Sanad@2026 |
+| inactive@sanad.test | Deactivated distributor | Sanad@2026 |
+
+### 3. Run the app
+
+The keys are passed at build time and are never written in the code. Use only the **publishable (anon) key**; the
+service key stays on the server (Edge Function).
+
+```bash
+flutter pub get
+flutter run -d chrome --dart-define=SUPABASE_URL=https://<project>.supabase.co --dart-define=SUPABASE_KEY=<publishable key>
+```
+
+### 4. Checks (the same as CI)
+
+```bash
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze
+flutter test
+```
+
 ## Documents
 
 - [Project Proposal](docs/project-proposal.md) ([Phase 1 Word version](docs/Sanad_Phase1_Project_Idea_Proposal.docx))

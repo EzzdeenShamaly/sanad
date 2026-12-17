@@ -8,11 +8,17 @@ import 'core/strings.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/cubit/auth_cubit.dart';
 import 'features/auth/data/auth_repository.dart';
+import 'features/users/data/users_repository.dart';
 
 class SanadApp extends StatefulWidget {
-  const SanadApp({super.key, required this.authRepository});
+  const SanadApp({
+    super.key,
+    required this.authRepository,
+    this.usersRepository,
+  });
 
   final AuthRepository authRepository;
+  final UsersRepository? usersRepository;
 
   @override
   State<SanadApp> createState() => _SanadAppState();
@@ -21,7 +27,10 @@ class SanadApp extends StatefulWidget {
 class _SanadAppState extends State<SanadApp> {
   late final AuthCubit _authCubit = AuthCubit(widget.authRepository)
     ..restoreSession();
-  late final GoRouter _router = createRouter(_authCubit);
+  late final GoRouter _router = createRouter(
+    _authCubit,
+    usersRepository: widget.usersRepository,
+  );
 
   @override
   void dispose() {

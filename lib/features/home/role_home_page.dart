@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/strings.dart';
 import '../auth/cubit/auth_cubit.dart';
@@ -44,6 +45,15 @@ class RoleHomePage extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text('الدور: ${role.label}'),
+            if (role == UserRole.admin) ...[
+              const SizedBox(height: 24),
+              FilledButton.icon(
+                key: const Key('home.users'),
+                onPressed: () => context.go('/admin/users'),
+                icon: const Icon(Icons.manage_accounts),
+                label: const Text(AppStrings.users),
+              ),
+            ],
           ],
         ),
       ),

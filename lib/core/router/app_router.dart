@@ -9,6 +9,10 @@ import '../../features/auth/domain/user_role.dart';
 import '../../features/auth/presentation/sign_in_page.dart';
 import '../../features/home/no_permission_page.dart';
 import '../../features/home/role_home_page.dart';
+import '../../features/users/cubit/users_cubit.dart';
+import '../../features/users/data/users_repository.dart';
+import '../../features/users/presentation/users_page.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -16,6 +20,7 @@ class AppRoutes {
   static const loading = '/loading';
   static const signIn = '/sign-in';
   static const noPermission = '/no-permission';
+  static const users = '/admin/users';
 }
 
 /// Which role may open which top-level path.
@@ -53,7 +58,7 @@ String? authRedirect(AuthState auth, String location) {
   return null;
 }
 
-GoRouter createRouter(AuthCubit authCubit) {
+GoRouter createRouter(AuthCubit authCubit, {UsersRepository? usersRepository}) {
   return GoRouter(
     initialLocation: AppRoutes.loading,
     refreshListenable: _StreamListenable(authCubit.stream),
@@ -75,6 +80,16 @@ GoRouter createRouter(AuthCubit authCubit) {
         GoRoute(
           path: role.homePath,
           builder: (_, _) => RoleHomePage(role: role),
+          routes: [
+            if (role == UserRole.admin && usersRepository != null)
+              GoRoute(
+                path: 'users',
+                builder: (_, _) => BlocProvider(
+                  create: (_) => UsersCubit(usersRepository)..load(),
+                  child: const UsersPage(),
+                ),
+              ),
+          ],
         ),
     ],
   );

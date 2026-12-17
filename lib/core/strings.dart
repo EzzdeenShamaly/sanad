@@ -20,6 +20,26 @@ class AppStrings {
   static const networkError =
       'تعذّر الاتصال بالخادم. تحقّق من الإنترنت وحاول مجدداً.';
 
+  // Users page (US-02)
+  static const users = 'المستخدمون';
+  static const createAccount = 'إنشاء حساب';
+  static const create = 'إنشاء';
+  static const cancel = 'إلغاء';
+  static const fullName = 'الاسم الكامل';
+  static const role = 'الدور';
+  static const active = 'فعّال';
+  static const deactivated = 'موقوف';
+  static const changeRole = 'تغيير الدور';
+  static const deactivate = 'إيقاف الحساب';
+  static const activate = 'إعادة تفعيل الحساب';
+  static const passwordTooShort = 'كلمة المرور 8 أحرف على الأقل';
+  static const emailExists = 'يوجد حساب بهذا البريد الإلكتروني مسبقاً';
+  static const notAllowed = 'هذه العملية للمدير فقط';
+  static const noAccounts = 'لا توجد حسابات بعد';
+  static const retry = 'إعادة المحاولة';
+  static const deactivateConfirm =
+      'لن يتمكن صاحب الحساب من الدخول، وتبقى سجلاته محفوظة. هل تريد المتابعة؟';
+
   static const noPermission = 'ليس لديك صلاحية لعرض هذه الصفحة';
   static const backToMyHome = 'العودة إلى صفحتي';
 }

@@ -7,8 +7,12 @@ import '../../features/auth/cubit/auth_cubit.dart';
 import '../../features/auth/cubit/auth_state.dart';
 import '../../features/auth/domain/user_role.dart';
 import '../../features/auth/presentation/sign_in_page.dart';
+import '../../features/families/cubit/families_cubit.dart';
+import '../../features/families/cubit/family_details_cubit.dart';
 import '../../features/families/cubit/family_form_cubit.dart';
 import '../../features/families/data/family_repository.dart';
+import '../../features/families/presentation/families_page.dart';
+import '../../features/families/presentation/family_details_page.dart';
 import '../../features/families/presentation/family_form_page.dart';
 import '../../features/home/no_permission_page.dart';
 import '../../features/home/role_home_page.dart';
@@ -24,6 +28,7 @@ class AppRoutes {
   static const signIn = '/sign-in';
   static const noPermission = '/no-permission';
   static const users = '/admin/users';
+  static const families = '/admin/families';
   static const newFamily = '/admin/families/new';
 }
 
@@ -99,11 +104,33 @@ GoRouter createRouter(
               ),
             if (role == UserRole.admin && familyRepository != null)
               GoRoute(
-                path: 'families/new',
+                path: 'families',
                 builder: (_, _) => BlocProvider(
-                  create: (_) => FamilyFormCubit(familyRepository),
-                  child: const FamilyFormPage(),
+                  create: (_) => FamiliesCubit(familyRepository)..load(),
+                  child: const FamiliesPage(),
                 ),
+                routes: [
+                  // Before ':id', which would also match "new".
+                  GoRoute(
+                    path: 'new',
+                    builder: (_, _) => BlocProvider(
+                      create: (_) => FamilyFormCubit(familyRepository),
+                      child: const FamilyFormPage(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, state) {
+                      final id = state.pathParameters['id']!;
+                      return BlocProvider(
+                        key: ValueKey(id),
+                        create: (_) =>
+                            FamilyDetailsCubit(familyRepository, id)..load(),
+                        child: const FamilyDetailsPage(),
+                      );
+                    },
+                  ),
+                ],
               ),
           ],
         ),

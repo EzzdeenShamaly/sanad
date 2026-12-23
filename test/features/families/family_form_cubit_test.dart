@@ -5,6 +5,7 @@ import 'package:sanad/features/families/cubit/family_form_cubit.dart';
 import 'package:sanad/features/families/cubit/family_form_state.dart';
 import 'package:sanad/features/families/data/family_repository.dart';
 import 'package:sanad/features/families/data/supabase_family_repository.dart';
+import 'package:sanad/features/families/domain/family_member.dart';
 import 'package:sanad/features/families/domain/id_number.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
@@ -13,6 +14,8 @@ class _MockFamilyRepository extends Mock implements FamilyRepository {}
 const _saving = FamilyFormState(status: FamilyFormStatus.saving);
 
 void main() {
+  setUpAll(() => registerFallbackValue(<SpecialNeed>{}));
+
   late _MockFamilyRepository repository;
   setUp(() => repository = _MockFamilyRepository());
 
@@ -21,6 +24,7 @@ void main() {
       headName: any(named: 'headName'),
       idNumber: any(named: 'idNumber'),
       phone: any(named: 'phone'),
+      headNeeds: any(named: 'headNeeds'),
     ),
   );
 
@@ -28,6 +32,7 @@ void main() {
     headName: ' أسرة تجريبية ',
     idNumber: '٩٠٠٠٠٠٠٠١',
     phone: ' ٠٥٩٠٠٠٠٠٠١',
+    headNeeds: {SpecialNeed.elderly},
   );
 
   blocTest<FamilyFormCubit, FamilyFormState>(
@@ -44,6 +49,7 @@ void main() {
         headName: 'أسرة تجريبية',
         idNumber: '900000001',
         phone: '0590000001',
+        headNeeds: {SpecialNeed.elderly},
       ),
     ).called(1),
   );
@@ -81,6 +87,7 @@ void main() {
         headName: any(named: 'headName'),
         idNumber: any(named: 'idNumber'),
         phone: any(named: 'phone'),
+        headNeeds: any(named: 'headNeeds'),
       ),
     ).called(1),
   );

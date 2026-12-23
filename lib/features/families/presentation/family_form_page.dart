@@ -5,7 +5,9 @@ import '../../../core/strings.dart';
 import '../cubit/family_form_cubit.dart';
 import '../cubit/family_form_state.dart';
 import '../data/family_repository.dart';
+import '../domain/family_member.dart';
 import '../domain/id_number.dart';
+import 'family_widgets.dart';
 
 /// The administrator's "New family" form (US-03). Expects a [FamilyFormCubit]
 /// above it. After a save the form is emptied for the next family.
@@ -21,6 +23,7 @@ class _FamilyFormPageState extends State<FamilyFormPage> {
   final _headName = TextEditingController();
   final _idNumber = TextEditingController();
   final _phone = TextEditingController();
+  Set<SpecialNeed> _headNeeds = {};
 
   @override
   void dispose() {
@@ -50,6 +53,7 @@ class _FamilyFormPageState extends State<FamilyFormPage> {
       headName: _headName.text,
       idNumber: _idNumber.text,
       phone: _phone.text,
+      headNeeds: _headNeeds,
     );
   }
 
@@ -59,13 +63,13 @@ class _FamilyFormPageState extends State<FamilyFormPage> {
       _headName.clear();
       _idNumber.clear();
       _phone.clear();
+      setState(() => _headNeeds = {});
       message = AppStrings.familyRegistered;
-    } else if (state.failure == FamilyFailure.notAllowed) {
-      message = AppStrings.notAllowed;
-    } else if (state.failure == FamilyFailure.network) {
-      message = AppStrings.networkError;
-    } else {
+    } else if (state.failure == null ||
+        state.failure == FamilyFailure.duplicateIdNumber) {
       return; // The duplicate message is shown under the ID number field.
+    } else {
+      message = familyFailureMessage(state.failure!);
     }
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -127,6 +131,13 @@ class _FamilyFormPageState extends State<FamilyFormPage> {
                       ),
                       validator: _required,
                       onFieldSubmitted: (_) => _submit(),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(AppStrings.headSpecialNeeds),
+                    SpecialNeedsField(
+                      enabled: !state.isSaving,
+                      selected: _headNeeds,
+                      onChanged: (needs) => setState(() => _headNeeds = needs),
                     ),
                     const SizedBox(height: 24),
                     FilledButton(

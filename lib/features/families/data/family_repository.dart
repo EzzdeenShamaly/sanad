@@ -1,10 +1,16 @@
-/// Why a family could not be saved.
+import '../domain/family.dart';
+import '../domain/family_member.dart';
+
+/// Why a registry action failed.
 enum FamilyFailure {
   /// "This ID number is already registered to [family head name]".
   duplicateIdNumber,
 
   /// The signed-in user is not an active administrator.
   notAllowed,
+
+  /// The family or the member does not exist.
+  notFound,
 
   /// No connection or an unexpected server error.
   network,
@@ -22,12 +28,33 @@ class FamilyException implements Exception {
   String toString() => 'FamilyException($failure)';
 }
 
-/// The camp registry (US-03).
+/// The camp registry (US-03, US-04). Every method throws [FamilyException].
 abstract class FamilyRepository {
-  /// Registers a family and returns its id. Throws [FamilyException].
+  /// Fires after every saved change, so open lists can refresh.
+  Stream<void> get changes;
+
+  /// Registers a family and returns its id.
   Future<String> registerFamily({
     required String headName,
     required String idNumber,
     required String phone,
+    required Set<SpecialNeed> headNeeds,
   });
+
+  /// The newest [limit] families.
+  Future<List<Family>> fetchFamilies({required int limit});
+
+  Future<Family> fetchFamily(String familyId);
+
+  Future<List<FamilyMember>> fetchMembers(String familyId);
+
+  Future<void> addMember({
+    required String familyId,
+    required String fullName,
+    required DateTime dateOfBirth,
+    required Gender gender,
+    required Set<SpecialNeed> specialNeeds,
+  });
+
+  Future<void> removeMember(String memberId);
 }

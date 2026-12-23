@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/family_repository.dart';
+import '../domain/family_member.dart';
 import '../domain/id_number.dart';
 import 'family_form_state.dart';
 
@@ -14,6 +15,7 @@ class FamilyFormCubit extends Cubit<FamilyFormState> {
     required String headName,
     required String idNumber,
     required String phone,
+    required Set<SpecialNeed> headNeeds,
   }) async {
     if (state.isSaving) return;
     emit(const FamilyFormState(status: FamilyFormStatus.saving));
@@ -22,6 +24,7 @@ class FamilyFormCubit extends Cubit<FamilyFormState> {
         headName: headName.trim(),
         idNumber: normalizeDigits(idNumber),
         phone: normalizeDigits(phone),
+        headNeeds: headNeeds,
       );
       if (isClosed) return;
       emit(const FamilyFormState(status: FamilyFormStatus.saved));

@@ -9,6 +9,7 @@ import 'package:sanad/features/auth/domain/app_user.dart';
 import 'package:sanad/features/auth/domain/user_role.dart';
 import 'package:sanad/features/families/cubit/family_form_cubit.dart';
 import 'package:sanad/features/families/data/family_repository.dart';
+import 'package:sanad/features/families/domain/family_member.dart';
 import 'package:sanad/features/families/presentation/family_form_page.dart';
 
 class _MockFamilyRepository extends Mock implements FamilyRepository {}
@@ -16,6 +17,8 @@ class _MockFamilyRepository extends Mock implements FamilyRepository {}
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
 void main() {
+  setUpAll(() => registerFallbackValue(<SpecialNeed>{}));
+
   late _MockFamilyRepository repository;
   setUp(() => repository = _MockFamilyRepository());
 
@@ -23,6 +26,7 @@ void main() {
     headName: any(named: 'headName'),
     idNumber: any(named: 'idNumber'),
     phone: any(named: 'phone'),
+    headNeeds: any(named: 'headNeeds'),
   );
 
   Future<void> open(WidgetTester tester) => tester.pumpWidget(
@@ -53,6 +57,28 @@ void main() {
     expect(find.text(AppStrings.familyRegistered), findsOneWidget);
     expect(find.text('900000001'), findsNothing); // ready for the next family
     verify(register).called(1);
+  });
+
+  testWidgets('saves the special needs of the head, then unticks them', (
+    tester,
+  ) async {
+    when(register).thenAnswer((_) async => 'f1');
+    await open(tester);
+    final elderly = find.byKey(const Key('need.elderly'));
+    await tester.tap(elderly);
+    await tester.pump();
+    expect(tester.widget<CheckboxListTile>(elderly).value, isTrue);
+    await fillAndSave(tester);
+
+    verify(
+      () => repository.registerFamily(
+        headName: 'أسرة',
+        idNumber: '900000001',
+        phone: '0590000001',
+        headNeeds: {SpecialNeed.elderly},
+      ),
+    ).called(1);
+    expect(tester.widget<CheckboxListTile>(elderly).value, isFalse);
   });
 
   testWidgets('names the family that already holds the ID number', (
@@ -110,9 +136,13 @@ void main() {
     expect(find.text('900000001'), findsOneWidget);
   });
 
-  testWidgets('the administrator opens the form from the home page', (
+  testWidgets('the administrator opens the form from the registry', (
     tester,
   ) async {
+    when(() => repository.changes).thenAnswer((_) => const Stream.empty());
+    when(
+      () => repository.fetchFamilies(limit: any(named: 'limit')),
+    ).thenAnswer((_) async => []);
     final auth = _MockAuthRepository();
     when(auth.currentUser).thenAnswer(
       (_) async => const AppUser(
@@ -126,7 +156,9 @@ void main() {
       SanadApp(authRepository: auth, familyRepository: repository),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('home.newFamily')));
+    await tester.tap(find.byKey(const Key('home.families')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('families.new')));
     await tester.pumpAndSettle();
 
     expect(find.byType(FamilyFormPage), findsOneWidget);

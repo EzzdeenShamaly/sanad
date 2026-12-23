@@ -52,6 +52,27 @@ class AppStrings {
   static String idNumberUsedBy(String headName) =>
       'رقم الهوية هذا مسجّل مسبقاً باسم $headName';
 
+  // Family members and special needs (US-04)
+  static const familyRegistry = 'سجل الأسر';
+  static const noFamilies = 'لا توجد أسر مسجّلة بعد';
+  static const showMore = 'عرض المزيد';
+  static const familySize = 'عدد أفراد الأسرة';
+  static const familyNotFound = 'هذه الأسرة غير موجودة في السجل';
+  static const vulnerable = 'أسرة أكثر احتياجاً';
+  static const infant = 'رضيع';
+  static const members = 'أفراد الأسرة (غير رب الأسرة)';
+  static const noMembers = 'لم يُضف أفراد لهذه الأسرة بعد';
+  static const addMember = 'إضافة فرد';
+  static const removeMember = 'حذف الفرد';
+  static const remove = 'حذف';
+  static const dateOfBirth = 'تاريخ الميلاد';
+  static const gender = 'الجنس';
+  static const specialNeeds = 'الاحتياجات الخاصة';
+  static const headSpecialNeeds = 'الاحتياجات الخاصة لرب الأسرة';
+  static const infantNote = 'من عمره أقل من سنتين يُسجَّل رضيعاً تلقائياً.';
+  static String removeMemberConfirm(String name) =>
+      'سيُحذف $name من الأسرة. هل تريد المتابعة؟';
+
   static const noPermission = 'ليس لديك صلاحية لعرض هذه الصفحة';
   static const backToMyHome = 'العودة إلى صفحتي';
 }

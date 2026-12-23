@@ -53,6 +53,13 @@ class RoleHomePage extends StatelessWidget {
                 icon: const Icon(Icons.manage_accounts),
                 label: const Text(AppStrings.users),
               ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                key: const Key('home.newFamily'),
+                onPressed: () => context.go('/admin/families/new'),
+                icon: const Icon(Icons.group_add),
+                label: const Text(AppStrings.newFamily),
+              ),
             ],
           ],
         ),

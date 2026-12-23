@@ -1,0 +1,146 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../core/strings.dart';
+import '../cubit/family_form_cubit.dart';
+import '../cubit/family_form_state.dart';
+import '../data/family_repository.dart';
+import '../domain/id_number.dart';
+
+/// The administrator's "New family" form (US-03). Expects a [FamilyFormCubit]
+/// above it. After a save the form is emptied for the next family.
+class FamilyFormPage extends StatefulWidget {
+  const FamilyFormPage({super.key});
+
+  @override
+  State<FamilyFormPage> createState() => _FamilyFormPageState();
+}
+
+class _FamilyFormPageState extends State<FamilyFormPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _headName = TextEditingController();
+  final _idNumber = TextEditingController();
+  final _phone = TextEditingController();
+
+  @override
+  void dispose() {
+    _headName.dispose();
+    _idNumber.dispose();
+    _phone.dispose();
+    super.dispose();
+  }
+
+  static String? _required(String? v) =>
+      (v == null || v.trim().isEmpty) ? AppStrings.fieldRequired : null;
+
+  static String? _validateIdNumber(String? v) =>
+      _required(v) ?? (isValidIdNumber(v!) ? null : AppStrings.idNumberDigits);
+
+  static String? _duplicateMessage(FamilyFormState state) {
+    if (state.failure != FamilyFailure.duplicateIdNumber) return null;
+    final name = state.registeredTo;
+    return name == null
+        ? AppStrings.idNumberUsed
+        : AppStrings.idNumberUsedBy(name);
+  }
+
+  void _submit() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    context.read<FamilyFormCubit>().save(
+      headName: _headName.text,
+      idNumber: _idNumber.text,
+      phone: _phone.text,
+    );
+  }
+
+  void _onStateChanged(BuildContext context, FamilyFormState state) {
+    final String message;
+    if (state.status == FamilyFormStatus.saved) {
+      _headName.clear();
+      _idNumber.clear();
+      _phone.clear();
+      message = AppStrings.familyRegistered;
+    } else if (state.failure == FamilyFailure.notAllowed) {
+      message = AppStrings.notAllowed;
+    } else if (state.failure == FamilyFailure.network) {
+      message = AppStrings.networkError;
+    } else {
+      return; // The duplicate message is shown under the ID number field.
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text(AppStrings.newFamily)),
+      body: BlocConsumer<FamilyFormCubit, FamilyFormState>(
+        listener: _onStateChanged,
+        builder: (context, state) => Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextFormField(
+                      key: const Key('family.headName'),
+                      controller: _headName,
+                      enabled: !state.isSaving,
+                      textInputAction: TextInputAction.next,
+                      decoration: const InputDecoration(
+                        labelText: AppStrings.headName,
+                      ),
+                      validator: _required,
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      key: const Key('family.idNumber'),
+                      controller: _idNumber,
+                      enabled: !state.isSaving,
+                      textDirection: TextDirection.ltr,
+                      keyboardType: TextInputType.number,
+                      textInputAction: TextInputAction.next,
+                      decoration: const InputDecoration(
+                        labelText: AppStrings.idNumber,
+                        errorMaxLines: 2,
+                      ),
+                      forceErrorText: _duplicateMessage(state),
+                      onChanged: (_) =>
+                          context.read<FamilyFormCubit>().idNumberChanged(),
+                      validator: _validateIdNumber,
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      key: const Key('family.phone'),
+                      controller: _phone,
+                      enabled: !state.isSaving,
+                      textDirection: TextDirection.ltr,
+                      keyboardType: TextInputType.phone,
+                      decoration: const InputDecoration(
+                        labelText: AppStrings.phone,
+                      ),
+                      validator: _required,
+                      onFieldSubmitted: (_) => _submit(),
+                    ),
+                    const SizedBox(height: 24),
+                    FilledButton(
+                      key: const Key('family.save'),
+                      onPressed: state.isSaving ? null : _submit,
+                      child: const Text(AppStrings.save),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

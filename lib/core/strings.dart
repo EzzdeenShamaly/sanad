@@ -40,6 +40,18 @@ class AppStrings {
   static const deactivateConfirm =
       'لن يتمكن صاحب الحساب من الدخول، وتبقى سجلاته محفوظة. هل تريد المتابعة؟';
 
+  // Family registry (US-03)
+  static const newFamily = 'تسجيل أسرة جديدة';
+  static const headName = 'اسم رب الأسرة';
+  static const idNumber = 'رقم الهوية';
+  static const phone = 'رقم الهاتف';
+  static const save = 'حفظ';
+  static const familyRegistered = 'تم تسجيل الأسرة بنجاح';
+  static const idNumberDigits = 'رقم الهوية يجب أن يكون 9 أرقام';
+  static const idNumberUsed = 'رقم الهوية هذا مسجّل مسبقاً';
+  static String idNumberUsedBy(String headName) =>
+      'رقم الهوية هذا مسجّل مسبقاً باسم $headName';
+
   static const noPermission = 'ليس لديك صلاحية لعرض هذه الصفحة';
   static const backToMyHome = 'العودة إلى صفحتي';
 }

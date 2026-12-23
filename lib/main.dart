@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'core/config/env.dart';
 import 'features/auth/data/supabase_auth_repository.dart';
+import 'features/families/data/supabase_family_repository.dart';
 import 'features/users/data/supabase_users_repository.dart';
 
 Future<void> main() async {
@@ -22,6 +23,7 @@ Future<void> main() async {
     SanadApp(
       authRepository: SupabaseAuthRepository(Supabase.instance.client),
       usersRepository: SupabaseUsersRepository(Supabase.instance.client),
+      familyRepository: SupabaseFamilyRepository(Supabase.instance.client),
     ),
   );
 }

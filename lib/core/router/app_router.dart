@@ -7,6 +7,9 @@ import '../../features/auth/cubit/auth_cubit.dart';
 import '../../features/auth/cubit/auth_state.dart';
 import '../../features/auth/domain/user_role.dart';
 import '../../features/auth/presentation/sign_in_page.dart';
+import '../../features/families/cubit/family_form_cubit.dart';
+import '../../features/families/data/family_repository.dart';
+import '../../features/families/presentation/family_form_page.dart';
 import '../../features/home/no_permission_page.dart';
 import '../../features/home/role_home_page.dart';
 import '../../features/users/cubit/users_cubit.dart';
@@ -21,6 +24,7 @@ class AppRoutes {
   static const signIn = '/sign-in';
   static const noPermission = '/no-permission';
   static const users = '/admin/users';
+  static const newFamily = '/admin/families/new';
 }
 
 /// Which role may open which top-level path.
@@ -58,7 +62,11 @@ String? authRedirect(AuthState auth, String location) {
   return null;
 }
 
-GoRouter createRouter(AuthCubit authCubit, {UsersRepository? usersRepository}) {
+GoRouter createRouter(
+  AuthCubit authCubit, {
+  UsersRepository? usersRepository,
+  FamilyRepository? familyRepository,
+}) {
   return GoRouter(
     initialLocation: AppRoutes.loading,
     refreshListenable: _StreamListenable(authCubit.stream),
@@ -87,6 +95,14 @@ GoRouter createRouter(AuthCubit authCubit, {UsersRepository? usersRepository}) {
                 builder: (_, _) => BlocProvider(
                   create: (_) => UsersCubit(usersRepository)..load(),
                   child: const UsersPage(),
+                ),
+              ),
+            if (role == UserRole.admin && familyRepository != null)
+              GoRoute(
+                path: 'families/new',
+                builder: (_, _) => BlocProvider(
+                  create: (_) => FamilyFormCubit(familyRepository),
+                  child: const FamilyFormPage(),
                 ),
               ),
           ],

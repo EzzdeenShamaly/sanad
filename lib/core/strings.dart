@@ -73,6 +73,14 @@ class AppStrings {
   static String removeMemberConfirm(String name) =>
       'سيُحذف $name من الأسرة. هل تريد المتابعة؟';
 
+  // Search for a family (US-05)
+  static const searchFamily = 'البحث عن أسرة';
+  static const searchHint = 'رقم الهوية أو اسم رب الأسرة';
+  static const searchMinLength = 'اكتب رقم الهوية كاملاً أو 3 أحرف من الاسم';
+  static const noFamilyFound = 'لم يتم العثور على أسرة – تحقّق من رقم الهوية';
+  static const tent = 'الخيمة';
+  static const noTentYet = 'لا توجد خيمة بعد';
+
   static const noPermission = 'ليس لديك صلاحية لعرض هذه الصفحة';
   static const backToMyHome = 'العودة إلى صفحتي';
 }

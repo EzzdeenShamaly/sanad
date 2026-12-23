@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../domain/family.dart';
+import '../domain/family_match.dart';
 import '../domain/family_member.dart';
 import 'family_repository.dart';
 
@@ -48,6 +49,17 @@ class SupabaseFamilyRepository implements FamilyRepository {
         .order('id')
         .limit(limit);
     return [for (final row in rows) familyFromRow(row)];
+  });
+
+  @override
+  Future<List<FamilyMatch>> searchFamilies(String query) => _guard(() async {
+    final rows = await _client.rpc<List<dynamic>>(
+      'search_families',
+      params: {'query': query},
+    );
+    return [
+      for (final row in rows) familyMatchFromRow(row as Map<String, dynamic>),
+    ];
   });
 
   @override
@@ -151,6 +163,13 @@ Family familyFromRow(Map<String, dynamic> row) => Family(
   size: row['family_size'] as int,
   isVulnerable: row['is_vulnerable'] as bool,
   headNeeds: _needsFrom(row['head_special_needs']),
+);
+
+FamilyMatch familyMatchFromRow(Map<String, dynamic> row) => FamilyMatch(
+  id: row['id'] as String,
+  headName: row['head_name'] as String,
+  idNumber: row['id_number'] as String,
+  size: row['family_size'] as int,
 );
 
 Set<SpecialNeed> _needsFrom(Object? column) {

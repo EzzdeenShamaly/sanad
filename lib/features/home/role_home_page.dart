@@ -61,6 +61,15 @@ class RoleHomePage extends StatelessWidget {
                 label: const Text(AppStrings.familyRegistry),
               ),
             ],
+            if (role == UserRole.distributor) ...[
+              const SizedBox(height: 24),
+              FilledButton.icon(
+                key: const Key('home.searchFamily'),
+                onPressed: () => context.go('/distribution/search'),
+                icon: const Icon(Icons.search),
+                label: const Text(AppStrings.searchFamily),
+              ),
+            ],
           ],
         ),
       ),

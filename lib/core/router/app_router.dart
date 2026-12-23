@@ -10,10 +10,12 @@ import '../../features/auth/presentation/sign_in_page.dart';
 import '../../features/families/cubit/families_cubit.dart';
 import '../../features/families/cubit/family_details_cubit.dart';
 import '../../features/families/cubit/family_form_cubit.dart';
+import '../../features/families/cubit/family_search_cubit.dart';
 import '../../features/families/data/family_repository.dart';
 import '../../features/families/presentation/families_page.dart';
 import '../../features/families/presentation/family_details_page.dart';
 import '../../features/families/presentation/family_form_page.dart';
+import '../../features/families/presentation/family_search_page.dart';
 import '../../features/home/no_permission_page.dart';
 import '../../features/home/role_home_page.dart';
 import '../../features/users/cubit/users_cubit.dart';
@@ -30,6 +32,7 @@ class AppRoutes {
   static const users = '/admin/users';
   static const families = '/admin/families';
   static const newFamily = '/admin/families/new';
+  static const searchFamily = '/distribution/search';
 }
 
 /// Which role may open which top-level path.
@@ -100,6 +103,14 @@ GoRouter createRouter(
                 builder: (_, _) => BlocProvider(
                   create: (_) => UsersCubit(usersRepository)..load(),
                   child: const UsersPage(),
+                ),
+              ),
+            if (role == UserRole.distributor && familyRepository != null)
+              GoRoute(
+                path: 'search',
+                builder: (_, _) => BlocProvider(
+                  create: (_) => FamilySearchCubit(familyRepository),
+                  child: const FamilySearchPage(),
                 ),
               ),
             if (role == UserRole.admin && familyRepository != null)

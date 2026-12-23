@@ -36,3 +36,14 @@ select gen_random_uuid(), u.id, u.id::text,
        'email', now(), now(), now()
 from auth.users u
 where u.email like '%@sanad.test';
+
+-- 1,100 fake families for the search (US-05). The names are random combinations
+-- and the ID numbers start with 000, so they cannot belong to a real person.
+insert into public.families (head_name, id_number, phone, created_by)
+select (array['أحمد', 'محمد', 'فاطمة', 'إبراهيم', 'آمنة', 'مصطفى', 'هدى', 'خالد', 'سلمى', 'يوسف'])[1 + n % 10]
+       || ' ' || (array['علي', 'حسن', 'عمر', 'سعيد', 'محمود', 'عيسى', 'موسى', 'صالح', 'كمال', 'جميل', 'نبيل'])[1 + n / 10 % 11]
+       || ' ' || (array['التجريبي', 'النموذجي', 'الافتراضي', 'الوهمي', 'المثالي'])[1 + n / 110 % 5],
+       lpad(n::text, 9, '0'),
+       '0590' || lpad(n::text, 6, '0'),
+       '00000000-0000-0000-0000-000000000001'
+from generate_series(1, 1100) as n;

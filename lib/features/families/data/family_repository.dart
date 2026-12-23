@@ -1,4 +1,5 @@
 import '../domain/family.dart';
+import '../domain/family_match.dart';
 import '../domain/family_member.dart';
 
 /// Why a registry action failed.
@@ -28,7 +29,7 @@ class FamilyException implements Exception {
   String toString() => 'FamilyException($failure)';
 }
 
-/// The camp registry (US-03, US-04). Every method throws [FamilyException].
+/// The camp registry (US-03, US-04, US-05). Every method throws [FamilyException].
 abstract class FamilyRepository {
   /// Fires after every saved change, so open lists can refresh.
   Stream<void> get changes;
@@ -43,6 +44,10 @@ abstract class FamilyRepository {
 
   /// The newest [limit] families.
   Future<List<Family>> fetchFamilies({required int limit});
+
+  /// The family with this full ID number, or every family whose head's name
+  /// contains [query]. Also for the aid distributor.
+  Future<List<FamilyMatch>> searchFamilies(String query);
 
   Future<Family> fetchFamily(String familyId);
 

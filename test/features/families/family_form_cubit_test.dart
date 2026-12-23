@@ -77,6 +77,40 @@ void main() {
     ],
   );
 
+  test('an edited family is updated, not registered again', () async {
+    when(
+      () => repository.updateFamily(
+        familyId: any(named: 'familyId'),
+        headName: any(named: 'headName'),
+        idNumber: any(named: 'idNumber'),
+        phone: any(named: 'phone'),
+        headNeeds: any(named: 'headNeeds'),
+      ),
+    ).thenAnswer((_) async {});
+    final cubit = FamilyFormCubit(repository, familyId: 'f1');
+    addTearDown(cubit.close);
+    await save(cubit);
+
+    expect(cubit.state.status, FamilyFormStatus.saved);
+    verify(
+      () => repository.updateFamily(
+        familyId: 'f1',
+        headName: 'أسرة تجريبية',
+        idNumber: '900000001',
+        phone: '0590000001',
+        headNeeds: {SpecialNeed.elderly},
+      ),
+    ).called(1);
+    verifyNever(
+      () => repository.registerFamily(
+        headName: any(named: 'headName'),
+        idNumber: any(named: 'idNumber'),
+        phone: any(named: 'phone'),
+        headNeeds: any(named: 'headNeeds'),
+      ),
+    );
+  });
+
   blocTest<FamilyFormCubit, FamilyFormState>(
     'pressing save twice registers the family once',
     setUp: () => whenRegister().thenAnswer((_) async => 'f1'),

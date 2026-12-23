@@ -1,18 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/strings.dart';
 import '../cubit/family_form_cubit.dart';
 import '../cubit/family_form_state.dart';
 import '../data/family_repository.dart';
+import '../domain/family.dart';
 import '../domain/family_member.dart';
 import '../domain/id_number.dart';
 import 'family_widgets.dart';
 
-/// The administrator's "New family" form (US-03). Expects a [FamilyFormCubit]
-/// above it. After a save the form is emptied for the next family.
+/// The family form of the administrator: "New family" (US-03), emptied after
+/// each save for the next family, or the edit form of [family] (US-13), which
+/// returns to the family page. Expects a [FamilyFormCubit] above it.
 class FamilyFormPage extends StatefulWidget {
-  const FamilyFormPage({super.key});
+  const FamilyFormPage({super.key, this.family});
+
+  /// The saved record to edit, or null for a new family.
+  final Family? family;
 
   @override
   State<FamilyFormPage> createState() => _FamilyFormPageState();
@@ -20,10 +26,10 @@ class FamilyFormPage extends StatefulWidget {
 
 class _FamilyFormPageState extends State<FamilyFormPage> {
   final _formKey = GlobalKey<FormState>();
-  final _headName = TextEditingController();
-  final _idNumber = TextEditingController();
-  final _phone = TextEditingController();
-  Set<SpecialNeed> _headNeeds = {};
+  late final _headName = TextEditingController(text: widget.family?.headName);
+  late final _idNumber = TextEditingController(text: widget.family?.idNumber);
+  late final _phone = TextEditingController(text: widget.family?.phone);
+  late Set<SpecialNeed> _headNeeds = widget.family?.headNeeds ?? {};
 
   @override
   void dispose() {
@@ -59,7 +65,10 @@ class _FamilyFormPageState extends State<FamilyFormPage> {
 
   void _onStateChanged(BuildContext context, FamilyFormState state) {
     final String message;
-    if (state.status == FamilyFormStatus.saved) {
+    if (state.status == FamilyFormStatus.saved && widget.family != null) {
+      context.pop();
+      message = AppStrings.familyUpdated;
+    } else if (state.status == FamilyFormStatus.saved) {
       _headName.clear();
       _idNumber.clear();
       _phone.clear();
@@ -79,7 +88,11 @@ class _FamilyFormPageState extends State<FamilyFormPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.newFamily)),
+      appBar: AppBar(
+        title: Text(
+          widget.family == null ? AppStrings.newFamily : AppStrings.editFamily,
+        ),
+      ),
       body: BlocConsumer<FamilyFormCubit, FamilyFormState>(
         listener: _onStateChanged,
         builder: (context, state) => Center(

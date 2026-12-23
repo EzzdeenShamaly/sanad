@@ -6,16 +6,21 @@ import '../data/family_repository.dart';
 import '../domain/family_member.dart';
 import 'family_details_state.dart';
 
-/// One family and its members (US-04). After every change the family is read
-/// again, because the database works out the size, "Infant" and "Vulnerable".
+/// One family and its members (US-04). After every saved change the family is
+/// read again, because the database works out the size, "Infant" and "Vulnerable".
 class FamilyDetailsCubit extends Cubit<FamilyDetailsState> {
   FamilyDetailsCubit(this._repository, this.familyId)
-    : super(const FamilyDetailsState());
+    : super(const FamilyDetailsState()) {
+    _subscription = _repository.changes.listen((_) => load());
+  }
 
   final FamilyRepository _repository;
   final String familyId;
+  late final StreamSubscription<void> _subscription;
+  int _lastRequest = 0;
 
   Future<void> load() async {
+    final request = ++_lastRequest;
     if (state.failure != null) emit(const FamilyDetailsState());
     FamilyDetailsState next;
     try {
@@ -32,7 +37,9 @@ class FamilyDetailsCubit extends Cubit<FamilyDetailsState> {
             : FamilyFailure.network,
       );
     }
-    if (!isClosed) emit(next);
+    // A newer request has started: its answer is the right one.
+    if (isClosed || request != _lastRequest) return;
+    emit(next);
   }
 
   /// Returns null when the member was saved, otherwise why it was not.
@@ -53,7 +60,6 @@ class FamilyDetailsCubit extends Cubit<FamilyDetailsState> {
     } on FamilyException catch (e) {
       return e.failure;
     }
-    await load();
     return null;
   }
 
@@ -64,8 +70,14 @@ class FamilyDetailsCubit extends Cubit<FamilyDetailsState> {
     } on FamilyException catch (e) {
       // Already removed, for example from another device: only refresh.
       if (e.failure != FamilyFailure.notFound) return e.failure;
+      await load();
     }
-    await load();
     return null;
+  }
+
+  @override
+  Future<void> close() async {
+    await _subscription.cancel();
+    return super.close();
   }
 }

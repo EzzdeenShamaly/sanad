@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:sanad/features/families/cubit/family_details_cubit.dart';
@@ -30,6 +32,7 @@ final _member = FamilyMember(
 void main() {
   late _MockFamilyRepository repository;
   late FamilyDetailsCubit cubit;
+  late StreamController<void> changes;
 
   void serve(Family family, List<FamilyMember> members) {
     when(() => repository.fetchFamily('f1')).thenAnswer((_) async => family);
@@ -55,6 +58,9 @@ void main() {
 
   setUp(() {
     repository = _MockFamilyRepository();
+    changes = StreamController<void>.broadcast();
+    addTearDown(changes.close);
+    when(() => repository.changes).thenAnswer((_) => changes.stream);
     cubit = FamilyDetailsCubit(repository, 'f1');
     addTearDown(cubit.close);
     serve(_family(), []);
@@ -64,9 +70,11 @@ void main() {
     await cubit.load();
     whenAdd().thenAnswer((_) async {
       serve(_family(size: 2, isVulnerable: true), [_member]);
+      changes.add(null);
     });
 
     expect(await add(), isNull);
+    await pumpEventQueue();
     expect(
       cubit.state,
       FamilyDetailsState(
@@ -89,9 +97,11 @@ void main() {
     await cubit.load();
     when(() => repository.removeMember('m1')).thenAnswer((_) async {
       serve(_family(), []);
+      changes.add(null);
     });
 
     expect(await cubit.removeMember('m1'), isNull);
+    await pumpEventQueue();
     expect(cubit.state, FamilyDetailsState(family: _family()));
   });
 
@@ -104,6 +114,7 @@ void main() {
     });
 
     expect(await cubit.removeMember('m1'), isNull);
+    await pumpEventQueue();
     expect(cubit.state.members, isEmpty);
   });
 

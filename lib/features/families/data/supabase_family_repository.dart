@@ -41,6 +41,26 @@ class SupabaseFamilyRepository implements FamilyRepository {
   );
 
   @override
+  Future<void> updateFamily({
+    required String familyId,
+    required String headName,
+    required String idNumber,
+    required String phone,
+    required Set<SpecialNeed> headNeeds,
+  }) => _save(
+    () => _client.rpc<void>(
+      'update_family',
+      params: {
+        'target_family': familyId,
+        'new_head_name': headName,
+        'new_id_number': idNumber,
+        'new_phone': phone,
+        'new_head_special_needs': _needValues(headNeeds),
+      },
+    ),
+  );
+
+  @override
   Future<List<Family>> fetchFamilies({required int limit}) => _guard(() async {
     final rows = await _client
         .from('family_summary')

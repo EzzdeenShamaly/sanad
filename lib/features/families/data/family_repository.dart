@@ -29,13 +29,22 @@ class FamilyException implements Exception {
   String toString() => 'FamilyException($failure)';
 }
 
-/// The camp registry (US-03, US-04, US-05). Every method throws [FamilyException].
+/// The camp registry (US-03, US-04, US-05, US-13). Every method throws [FamilyException].
 abstract class FamilyRepository {
   /// Fires after every saved change, so open lists can refresh.
   Stream<void> get changes;
 
   /// Registers a family and returns its id.
   Future<String> registerFamily({
+    required String headName,
+    required String idNumber,
+    required String phone,
+    required Set<SpecialNeed> headNeeds,
+  });
+
+  /// Saves the edited record of a family.
+  Future<void> updateFamily({
+    required String familyId,
     required String headName,
     required String idNumber,
     required String phone,

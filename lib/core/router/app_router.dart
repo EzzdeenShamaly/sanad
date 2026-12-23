@@ -12,6 +12,7 @@ import '../../features/families/cubit/family_details_cubit.dart';
 import '../../features/families/cubit/family_form_cubit.dart';
 import '../../features/families/cubit/family_search_cubit.dart';
 import '../../features/families/data/family_repository.dart';
+import '../../features/families/presentation/edit_family_page.dart';
 import '../../features/families/presentation/families_page.dart';
 import '../../features/families/presentation/family_details_page.dart';
 import '../../features/families/presentation/family_form_page.dart';
@@ -140,6 +141,31 @@ GoRouter createRouter(
                         child: const FamilyDetailsPage(),
                       );
                     },
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        builder: (_, state) {
+                          final id = state.pathParameters['id']!;
+                          return MultiBlocProvider(
+                            key: ValueKey(id),
+                            providers: [
+                              BlocProvider(
+                                create: (_) =>
+                                    FamilyDetailsCubit(familyRepository, id)
+                                      ..load(),
+                              ),
+                              BlocProvider(
+                                create: (_) => FamilyFormCubit(
+                                  familyRepository,
+                                  familyId: id,
+                                ),
+                              ),
+                            ],
+                            child: const EditFamilyPage(),
+                          );
+                        },
+                      ),
+                    ],
                   ),
                 ],
               ),

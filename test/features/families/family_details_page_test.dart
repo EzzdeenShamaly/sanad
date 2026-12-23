@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -40,6 +42,7 @@ void main() {
   });
 
   late _MockFamilyRepository repository;
+  late StreamController<void> changes;
 
   void serve(Family family, List<FamilyMember> members) {
     when(
@@ -59,7 +62,9 @@ void main() {
 
   setUp(() {
     repository = _MockFamilyRepository();
-    when(() => repository.changes).thenAnswer((_) => const Stream.empty());
+    changes = StreamController<void>.broadcast();
+    addTearDown(changes.close);
+    when(() => repository.changes).thenAnswer((_) => changes.stream);
   });
 
   /// Signs in as the administrator and opens the registry.
@@ -104,6 +109,7 @@ void main() {
     serve(_family(), []);
     when(add).thenAnswer((_) async {
       serve(_family(size: 2, isVulnerable: true), [_infant]);
+      changes.add(null);
     });
     await openFamily(tester);
     expect(find.text(AppStrings.noMembers), findsOneWidget);
@@ -175,6 +181,7 @@ void main() {
     serve(_family(size: 2), [_infant]);
     when(() => repository.removeMember('m1')).thenAnswer((_) async {
       serve(_family(), []);
+      changes.add(null);
     });
     await openFamily(tester);
 
@@ -190,5 +197,81 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('فرد'), findsNothing);
     expect(find.text('${AppStrings.familySize}: 1'), findsOneWidget);
+  });
+
+  group('edit', () {
+    const edited = Family(
+      id: 'f1',
+      headName: 'أسرة تجريبية',
+      idNumber: '900000001',
+      phone: '0599999999',
+      size: 1,
+      isVulnerable: false,
+    );
+
+    Future<void> update() => repository.updateFamily(
+      familyId: any(named: 'familyId'),
+      headName: any(named: 'headName'),
+      idNumber: any(named: 'idNumber'),
+      phone: any(named: 'phone'),
+      headNeeds: any(named: 'headNeeds'),
+    );
+
+    Future<void> openEdit(WidgetTester tester) async {
+      serve(_family(), []);
+      await openFamily(tester);
+      await tester.tap(find.byKey(const Key('family.edit')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the family page shows the new phone number', (tester) async {
+      when(update).thenAnswer((_) async {
+        serve(edited, []);
+        changes.add(null);
+      });
+      await openEdit(tester);
+      expect(find.text('0590000001'), findsOneWidget); // the saved record
+      await tester.enterText(
+        find.byKey(const Key('family.phone')),
+        '0599999999',
+      );
+      await tester.tap(find.byKey(const Key('family.save')));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => repository.updateFamily(
+          familyId: 'f1',
+          headName: 'أسرة تجريبية',
+          idNumber: '900000001',
+          phone: '0599999999',
+          headNeeds: {},
+        ),
+      ).called(1);
+      expect(find.byKey(const Key('family.save')), findsNothing);
+      expect(find.textContaining('0599999999'), findsOneWidget);
+      expect(find.text(AppStrings.familyUpdated), findsOneWidget);
+    });
+
+    testWidgets('refuses the ID number of another family', (tester) async {
+      when(update).thenThrow(
+        const FamilyException(
+          FamilyFailure.duplicateIdNumber,
+          registeredTo: 'أسرة ثانية',
+        ),
+      );
+      await openEdit(tester);
+      await tester.enterText(
+        find.byKey(const Key('family.idNumber')),
+        '900000002',
+      );
+      await tester.tap(find.byKey(const Key('family.save')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(AppStrings.idNumberUsedBy('أسرة ثانية')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('family.save')), findsOneWidget);
+    });
   });
 }

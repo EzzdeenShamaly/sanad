@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/strings.dart';
 import '../cubit/family_details_cubit.dart';
@@ -23,7 +24,19 @@ class FamilyDetailsPage extends StatelessWidget {
       builder: (context, state) {
         final family = state.family;
         return Scaffold(
-          appBar: AppBar(title: Text(family?.headName ?? '')),
+          appBar: AppBar(
+            title: Text(family?.headName ?? ''),
+            actions: [
+              if (family != null)
+                IconButton(
+                  key: const Key('family.edit'),
+                  tooltip: AppStrings.editFamily,
+                  icon: const Icon(Icons.edit),
+                  onPressed: () =>
+                      context.go('/admin/families/${family.id}/edit'),
+                ),
+            ],
+          ),
           floatingActionButton: family == null
               ? null
               : FloatingActionButton.extended(

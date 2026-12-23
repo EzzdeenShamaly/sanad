@@ -81,6 +81,10 @@ class AppStrings {
   static const tent = 'الخيمة';
   static const noTentYet = 'لا توجد خيمة بعد';
 
+  // Edit a family record (US-13)
+  static const editFamily = 'تعديل بيانات الأسرة';
+  static const familyUpdated = 'تم حفظ التعديلات';
+
   static const noPermission = 'ليس لديك صلاحية لعرض هذه الصفحة';
   static const backToMyHome = 'العودة إلى صفحتي';
 }
